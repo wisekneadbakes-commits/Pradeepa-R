@@ -45,7 +45,8 @@ export default function Layout() {
       <div className="mt-6 border-t border-stone-800 px-5 py-4 text-sm">
         <div className="font-medium text-white">{profile.full_name || profile.email}</div>
         <div className="text-xs text-stone-400">{ROLE_LABEL[profile.role]}</div>
-        <button onClick={signOut} className="mt-3 flex items-center gap-2 text-stone-300 hover:text-white"><LogOut size={15} />Sign out</button>
+        <NavLink to="/reset-password" onClick={() => setOpen(false)} className="mt-3 block text-stone-300 hover:text-white">Change password</NavLink>
+        <button onClick={signOut} className="mt-2 flex items-center gap-2 text-stone-300 hover:text-white"><LogOut size={15} />Sign out</button>
       </div>
     </aside>
     <div className="flex-1">

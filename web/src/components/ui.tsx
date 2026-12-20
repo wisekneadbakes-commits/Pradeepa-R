@@ -24,10 +24,12 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
   </label>
 }
-const inputCls = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100'
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />
-export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, p.className)} />
-export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={2} {...p} className={cx(inputCls, p.className)} />
+const inputCls = 'rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100'
+// Full width unless the caller sets its own width (w-auto, w-24, max-w-xs…)
+const width = (c?: string) => (c && /(^|\s)(w-|max-w-)/.test(c) ? '' : 'w-full')
+export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, width(p.className), p.className)} />
+export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, width(p.className), 'pr-8', p.className)} />
+export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea rows={2} {...p} className={cx(inputCls, width(p.className), p.className)} />
 
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={cx('rounded-xl border border-stone-200 bg-white shadow-sm', className)}>
