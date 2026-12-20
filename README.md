@@ -29,6 +29,7 @@ supabase/
   migrations/        schema, RLS, functions (applied to project uicmitrweluwfhkfvzlm)
   functions/admin-users/   Edge Function for creating/deactivating users (uses the service-role key server-side only)
   tests/rls_test.sql       role-by-role permission tests (run against a scratch database)
+  tests/e2e_roles.mjs      40 end-to-end checks against the live API (ADMIN_EMAIL=… ADMIN_PASSWORD=… node e2e_roles.mjs); cleans up after itself
 web/                 React app
 ```
 

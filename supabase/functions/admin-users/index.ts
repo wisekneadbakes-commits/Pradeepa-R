@@ -98,6 +98,16 @@ Deno.serve(async (req) => {
       return json({ ok: true })
     }
 
+    if (action === 'delete') {
+      if (userId === who.user.id) return json({ error: 'You cannot delete yourself' }, 400)
+      const { count } = await admin.from('orders').select('id', { count: 'exact', head: true }).eq('placed_by', userId)
+      if (count) return json({ error: 'This user has placed orders. Deactivate the user instead.' }, 400)
+      const { error } = await admin.auth.admin.deleteUser(userId)
+      if (error) return json({ error: error.message }, 400)
+      await audit('delete_user', userId, {})
+      return json({ ok: true })
+    }
+
     return json({ error: 'Unknown action' }, 400)
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : 'Server error' }, 500)
