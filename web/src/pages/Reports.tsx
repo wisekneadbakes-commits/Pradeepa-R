@@ -46,11 +46,11 @@ export default function Reports() {
     }
     const r2 = (n: number) => Math.round(n * 100) / 100
     return {
-      daily: [...daily.entries()].map(([d, v]) => ({ Date: d, Orders: v.orders, Subtotal: r2(v.sub), GST: r2(v.tax), Total: r2(v.total) })),
-      customer: [...cust.values()].map((c) => ({ ...c, Subtotal: r2(c.Subtotal), GST: r2(c.GST), Total: r2(c.Total) })).sort((a, b) => b.Total - a.Total),
+      daily: [...daily.entries()].map(([d, v]) => ({ Date: d, Orders: v.orders, Total: r2(v.total) })),
+      customer: [...cust.values()].map(({ Subtotal: _s, GST: _g, ...c }) => ({ ...c, Total: r2(c.Total) })).sort((a, b) => b.Total - a.Total),
       product: [...prod.values()].map((p) => ({ ...p, Value: r2(p.Value) })).sort((a, b) => b.Value - a.Value),
       register: os.map((o) => ({ 'Order no': o.order_no, Date: o.delivery_date, Code: o.customers.customer_code, Customer: o.customers.name, GSTIN: o.customers.gstin ?? '',
-        Status: STATUS_LABEL[o.status], Subtotal: +o.subtotal, GST: +o.tax_total, Total: +o.total, 'Invoice ref': o.invoice_ref ?? '' })),
+        Status: STATUS_LABEL[o.status], Total: +o.total, 'Invoice ref': o.invoice_ref ?? '' })),
     } satisfies Record<Tab, Row[]>
   }, [orders, items])
 
@@ -68,7 +68,7 @@ export default function Reports() {
         <FileSpreadsheet size={15} />Export all (Excel)</Button>
     </>} />
     <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-      <Kpi label="Orders" value={orders?.length ?? '—'} /><Kpi label="Subtotal" value={money(sum.sub)} /><Kpi label="GST" value={money(sum.tax)} /><Kpi label="Total value" value={money(sum.total)} tone="green" />
+      <Kpi label="Orders" value={orders?.length ?? '—'} /><Kpi label="Customers" value={tables.customer.length} /><Kpi label="Products sold" value={tables.product.length} /><Kpi label="Total value (incl. GST)" value={money(sum.total)} tone="green" />
     </div>
     <Card title={<div className="inline-flex rounded-lg border border-stone-300 p-0.5">{TABS.map(([k, l]) =>
       <button key={k} onClick={() => setTab(k)} className={`rounded-md px-3 py-1 text-xs font-medium ${tab === k ? 'bg-brand-600 text-white' : 'text-stone-700 hover:bg-stone-100'}`}>{l}</button>)}</div>}

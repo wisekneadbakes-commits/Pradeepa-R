@@ -32,7 +32,7 @@ export default function Orders() {
   }
 
   const exportRows = () => filtered.map((o) => ({ 'Order no': o.order_no, 'Delivery date': o.delivery_date, Customer: o.customers?.name,
-    Code: o.customers?.customer_code, Status: STATUS_LABEL[o.status], Subtotal: Number(o.subtotal), GST: Number(o.tax_total), Total: Number(o.total),
+    Code: o.customers?.customer_code, Status: STATUS_LABEL[o.status], Total: Number(o.total),
     Submitted: istDateTime(o.submitted_at), 'Invoice ref': o.invoice_ref ?? '' }))
 
   async function exportDetailed() {
@@ -41,7 +41,7 @@ export default function Orders() {
     type R = OrderItem & { orders: { order_no: string; delivery_date: string; customers: { name: string; customer_code: string } } }
     exportXlsx(`orders_${range.from}_${range.to}`, { Orders: exportRows(), Lines: ((data as R[]) ?? []).map((i) => ({ 'Order no': i.orders.order_no,
       'Delivery date': i.orders.delivery_date, Customer: i.orders.customers.name, SKU: i.products?.sku, Product: i.products?.name, UOM: i.products?.uom,
-      Qty: Number(i.quantity), Rate: Number(i.unit_price), 'GST %': Number(i.gst_rate), Amount: Number(i.line_total) })) })
+      Qty: Number(i.quantity), Rate: Number(i.unit_price), Amount: Number(i.line_total) })) })
   }
 
   return <>
@@ -103,15 +103,15 @@ function OrderModal({ order, isAdmin, onClose }: { order: Order; isAdmin: boolea
         {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>}</div>
     <Alert>{err}</Alert>
     {o.customer_notes && <p className="mb-2 rounded bg-amber-50 p-2 text-sm">Customer note: {o.customer_notes}</p>}
-    <Table head={['SKU', 'Product', 'Qty', 'Rate', 'GST', 'Amount', 'Packed', 'Dispatched']}>
+    <Table head={['SKU', 'Product', 'Qty', 'Rate', 'Amount', 'Packed', 'Dispatched']}>
       {items.map((i) => <tr key={i.id}><Td className="font-mono text-xs">{i.products?.sku}</Td><Td>{i.products?.name}</Td>
         <Td>{isAdmin ? <div className="flex gap-1"><Input type="number" min="0" className="w-20 py-1" value={draft[i.id] ?? String(Number(i.quantity))}
           onChange={(e) => setDraft({ ...draft, [i.id]: e.target.value })} />{draft[i.id] !== undefined && <Button size="sm" onClick={() => saveQty(i)}>Save</Button>}</div>
           : `${qty(i.quantity)} ${i.products?.uom}`}</Td>
-        <Td>{money(i.unit_price)}</Td><Td>{Number(i.gst_rate)}%</Td><Td className="tabular-nums">{money(i.line_total)}</Td>
+        <Td>{money(i.unit_price)}</Td><Td className="tabular-nums">{money(i.line_total)}</Td>
         <Td>{i.packed_qty != null ? qty(i.packed_qty) : '—'}</Td><Td>{i.dispatched_qty != null ? qty(i.dispatched_qty) : '—'}</Td></tr>)}
     </Table>
-    <div className="mt-3 text-right text-sm">Subtotal {money(o.subtotal)} · GST {money(o.tax_total)} · <b>Total {money(o.total)}</b></div>
+    <div className="mt-3 text-right text-sm"><b>Total {money(o.total)}</b> <span className="text-xs text-stone-500">(incl. GST)</span></div>
     {isAdmin && <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <Field label="Invoice reference"><Input value={inv} onChange={(e) => setInv(e.target.value)} /></Field>
       <Field label="Internal notes"><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>

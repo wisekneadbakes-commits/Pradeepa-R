@@ -28,9 +28,7 @@ function ProductForm({ initial, cats, onSaved }: { initial: Partial<Product>; ca
       <option value="">Select…</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
     <Field label="Unit of measurement *"><Select value={f.uom ?? 'pcs'} onChange={(e) => setF({ ...f, uom: e.target.value })}>
       {UOMS.map((u) => <option key={u}>{u}</option>)}</Select></Field>
-    <Field label="Default selling price (₹)" hint="Reference only; customers are billed at their assigned price"><Input type="number" step="0.01" min="0" value={f.default_price ?? ''} onChange={(e) => setF({ ...f, default_price: Number(e.target.value) })} /></Field>
-    <Field label="GST rate (%)"><Select value={String(f.gst_rate ?? 0)} onChange={(e) => setF({ ...f, gst_rate: Number(e.target.value) })}>
-      {[0, 5, 12, 18, 28].map((g) => <option key={g} value={g}>{g}%</option>)}</Select></Field>
+    <Field label="Default selling price (₹, incl. GST)" hint="Reference only; customers are billed at their assigned price"><Input type="number" step="0.01" min="0" value={f.default_price ?? ''} onChange={(e) => setF({ ...f, default_price: Number(e.target.value) })} /></Field>
     <Field label="HSN code"><Input value={f.hsn_code ?? ''} onChange={(e) => setF({ ...f, hsn_code: e.target.value })} /></Field>
     <Field label="Status"><Select value={f.is_active === false ? '0' : '1'} onChange={(e) => setF({ ...f, is_active: e.target.value === '1' })}>
       <option value="1">Active</option><option value="0">Inactive</option></Select></Field>
@@ -76,12 +74,12 @@ export default function Products() {
   return <>
     <PageHeader title="Products" subtitle={`${rows?.filter((r) => r.is_active).length ?? 0} active products`} actions={<>
       <Button variant="secondary" onClick={() => exportXlsx('products', { Products: filtered.map((p) => ({ SKU: p.sku, Name: p.name,
-        Category: cmap.get(p.category_id), UOM: p.uom, Price: Number(p.default_price), GST: Number(p.gst_rate), HSN: p.hsn_code, Status: p.is_active ? 'Active' : 'Inactive' })) })}>
+        Category: cmap.get(p.category_id), UOM: p.uom, Price: Number(p.default_price), HSN: p.hsn_code, Status: p.is_active ? 'Active' : 'Inactive' })) })}>
         <Download size={15} />Excel</Button>
       {isAdmin && <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium hover:bg-stone-100"
-        title="Columns: SKU, Name, Category, UOM, Price, GST, HSN"><Upload size={15} />Import Excel
+        title="Columns: SKU, Name, Category, UOM, Price, HSN"><Upload size={15} />Import Excel
         <input type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = '' }} /></label>}
-      {isAdmin && <Button onClick={() => setEditing({ uom: 'pcs', gst_rate: 5, is_active: true })}><Plus size={16} />Add product</Button>}
+      {isAdmin && <Button onClick={() => setEditing({ uom: 'pcs', gst_rate: 0, is_active: true })}><Plus size={16} />Add product</Button>}
     </>} />
     {msg && <div className="mb-3"><Alert kind={msg.kind}>{msg.text}</Alert></div>}
     <Card>
@@ -92,10 +90,10 @@ export default function Products() {
         <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-auto">
           <option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></Select>
       </div>
-      {!rows ? <Spinner /> : <Table head={['SKU', 'Product', 'Category', 'UOM', 'Default price', 'GST', 'Status', '']} empty={!filtered.length}>
+      {!rows ? <Spinner /> : <Table head={['SKU', 'Product', 'Category', 'UOM', 'Default price', 'Status', '']} empty={!filtered.length}>
         {filtered.map((p) => <tr key={p.id} className="hover:bg-stone-50">
           <Td className="font-mono text-xs">{p.sku}</Td><Td className="font-medium">{p.name}</Td><Td>{cmap.get(p.category_id)}</Td><Td>{p.uom}</Td>
-          <Td className="tabular-nums">{money(p.default_price)}</Td><Td>{Number(p.gst_rate)}%</Td>
+          <Td className="tabular-nums">{money(p.default_price)}</Td>
           <Td>{p.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Inactive</Badge>}</Td>
           <Td>{isAdmin && <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>Edit</Button>}</Td>
         </tr>)}

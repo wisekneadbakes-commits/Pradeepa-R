@@ -33,7 +33,7 @@ export default function MyOrders() {
           {items.map((i) => <tr key={i.id}><Td>{i.products?.name}</Td><Td>{qty(i.quantity)} {i.products?.uom}</Td><Td>{money(i.unit_price)}</Td>
             <Td className="tabular-nums">{money(i.line_total)}</Td><Td>{i.dispatched_qty != null ? qty(i.dispatched_qty) : '—'}</Td></tr>)}
         </Table>
-        <div className="mt-3 text-right text-sm">Subtotal {money(open.subtotal)} · GST {money(open.tax_total)} · <b>Total {money(open.total)}</b></div>
+        <div className="mt-3 text-right text-sm"><b>Total {money(open.total)}</b> <span className="text-xs text-stone-500">(incl. GST)</span></div>
       </>}
     </Modal>
   </>

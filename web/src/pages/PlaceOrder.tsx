@@ -43,7 +43,6 @@ export default function PlaceOrder() {
   const editable = beforeCutoff && (!order || ['draft', 'pending'].includes(order.status))
   const lines = useMemo(() => (catalog ?? []).map((c) => ({ ...c, q: Number(qty[c.product_id] || 0) })).filter((l) => l.q > 0), [catalog, qty])
   const subtotal = lines.reduce((s, l) => s + l.q * Number(l.price), 0)
-  const tax = lines.reduce((s, l) => s + Math.round(l.q * Number(l.price) * Number(l.gst_rate)) / 100, 0)
   const grouped = useMemo(() => {
     const m = new Map<string, CatalogItem[]>()
     for (const c of catalog ?? []) if (!q || `${c.name} ${c.sku}`.toLowerCase().includes(q.toLowerCase())) m.set(c.category, [...(m.get(c.category) ?? []), c])
@@ -138,9 +137,8 @@ export default function PlaceOrder() {
         <Card title="Order summary">
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>Items</span><span>{lines.length}</span></div>
-            <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{money(subtotal)}</span></div>
-            <div className="flex justify-between"><span>GST</span><span className="tabular-nums">{money(tax)}</span></div>
-            <div className="flex justify-between border-t pt-2 text-base font-semibold"><span>Total</span><span className="tabular-nums">{money(subtotal + tax)}</span></div>
+            <div className="flex justify-between border-t pt-2 text-base font-semibold"><span>Total</span><span className="tabular-nums">{money(subtotal)}</span></div>
+            <p className="text-xs text-stone-500">Prices include GST</p>
             {order && <p className="pt-1 text-xs text-stone-500">Order no. {order.order_no}</p>}
           </div>
           <div className="mt-3"><Field label="Notes for CRAEV"><Textarea disabled={!editable} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>
