@@ -44,7 +44,7 @@ export interface OrderItem {
 }
 export interface CompanySettings {
   company_name: string; address: string | null; gstin: string | null; phone: string | null
-  email: string | null; cutoff_time: string; cutoff_day_offset: number
+  email: string | null; fssai: string | null; pan: string | null; cutoff_time: string; cutoff_day_offset: number
   auto_lock_at_cutoff: boolean; order_no_prefix: string
 }
 
