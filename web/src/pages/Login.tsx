@@ -10,15 +10,16 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
 
   async function submit(e: FormEvent) {
-    e.preventDefault(); setErr(''); setBusy(true)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    e.preventDefault(); setErr(''); setInfo(''); setBusy(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: email.toLowerCase(), password })
     setBusy(false)
     if (error) setErr(error.message)
   }
   async function forgot() {
+    setErr(''); setInfo('')
     if (!email) { setErr('Enter your email first'); return }
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password` })
-    if (error) setErr(error.message); else setInfo('Password reset link sent if the account exists.')
+    if (error) setErr(/rate limit/i.test(error.message) ? 'Too many reset emails were sent. Please wait an hour, or ask your admin to reset your password.' : error.message); else setInfo('Password reset link sent if the account exists.')
   }
 
   return <div className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-50 to-stone-100 p-4">
@@ -30,7 +31,7 @@ export default function Login() {
       </div>
       <Alert>{err}</Alert>
       <Alert kind="success">{info}</Alert>
-      <Field label="Email"><Input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+      <Field label="Email"><Input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value.trim())} /></Field>
       <Field label="Password"><Input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
       <Button className="w-full" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
       <button type="button" onClick={forgot} className="w-full text-center text-xs text-brand-700 hover:underline">Forgot password?</button>
