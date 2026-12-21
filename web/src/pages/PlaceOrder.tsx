@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Clock, Copy, Lock, Save, Send, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -8,8 +9,9 @@ import { Alert, Button, Card, Field, Input, PageHeader, Select, Spinner, StatusB
 
 export default function PlaceOrder() {
   const { customers } = useAuth()
-  const [customerId, setCustomerId] = useState(customers[0]?.id ?? '')
-  const [date, setDate] = useState(shiftDate(istToday(), 1))
+  const [params] = useSearchParams()
+  const [customerId, setCustomerId] = useState(params.get('customer') ?? customers[0]?.id ?? '')
+  const [date, setDate] = useState(/^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : shiftDate(istToday(), 1))
   const [catalog, setCatalog] = useState<CatalogItem[] | null>(null)
   const [order, setOrder] = useState<Order | null>(null)
   const [qty, setQty] = useState<Record<string, string>>({})
