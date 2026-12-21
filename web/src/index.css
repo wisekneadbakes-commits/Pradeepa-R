@@ -10,3 +10,6 @@
 }
 
 body { @apply bg-stone-50 text-stone-900 antialiased; }
+
+/* Grid items may shrink below their content width (prevents sideways scrolling on phones) */
+.grid > * { min-width: 0; }

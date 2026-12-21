@@ -97,8 +97,8 @@ export default function PlaceOrder() {
   if (!customers.length) return <Alert kind="info">Your login is not linked to any active customer account yet. Please contact CRAEV.</Alert>
   return <>
     <PageHeader title="Place order" subtitle="Order for the next delivery. Prices shown are your agreed prices." />
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="space-y-4">
+    <div className="grid grid-cols-1 gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_320px] lg:pb-0">
+      <div className="min-w-0 space-y-4">
         <Card>
           <div className="grid gap-3 sm:grid-cols-3">
             {customers.length > 1 && <Field label="Customer account"><Select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
@@ -127,13 +127,17 @@ export default function PlaceOrder() {
                 <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{c.name}</div>
                   <div className="text-xs text-stone-500">{c.sku} · {money(c.price)} / {c.uom}{Number(c.min_qty) > 0 && ` · min ${c.min_qty}`}</div></div>
                 <Input type="number" min="0" step="1" inputMode="numeric" disabled={!editable} value={qty[c.product_id] ?? ''} placeholder="0"
-                  onChange={(e) => setQty({ ...qty, [c.product_id]: e.target.value })} className="w-24 text-right" />
-                <div className="w-24 text-right text-sm tabular-nums text-stone-600">{Number(qty[c.product_id]) > 0 ? money(Number(qty[c.product_id]) * Number(c.price)) : ''}</div>
+                  onChange={(e) => setQty({ ...qty, [c.product_id]: e.target.value })} className="w-20 text-right sm:w-24" />
+                <div className="hidden w-24 text-right text-sm tabular-nums text-stone-600 sm:block">{Number(qty[c.product_id]) > 0 ? money(Number(qty[c.product_id]) * Number(c.price)) : ''}</div>
               </div>)}</div>
             </div>)}</div>}
         </Card>
       </div>
-      <div className="lg:sticky lg:top-6 lg:self-start">
+      {editable && lines.length > 0 && <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-stone-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
+        <div className="min-w-0 flex-1"><div className="text-xs text-stone-500">{lines.length} items · incl. GST</div><div className="text-lg font-semibold tabular-nums">{money(subtotal)}</div></div>
+        <Button disabled={busy} onClick={() => save('pending')}><Send size={15} />{order?.status === 'pending' ? 'Update order' : 'Submit order'}</Button>
+      </div>}
+      <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
         <Card title="Order summary">
           <div className="space-y-1 text-sm">
             <div className="flex justify-between"><span>Items</span><span>{lines.length}</span></div>
