@@ -8,9 +8,10 @@ import { istDateTime, istToday, money, prettyDate, qty } from '../lib/format'
 import { Button, Card, Modal, PageHeader, Select, Spinner, StatusBadge, Table, Td } from '../components/ui'
 
 export default function MyOrders() {
-  const { customers } = useAuth()
+  const { customers, session } = useAuth()
   const nav = useNavigate()
-  const canEdit = (o: Order) => ['draft', 'pending'].includes(o.status) && o.delivery_date > istToday()
+  const reorder = (o: Order) => o.status === 'cancelled' && !!o.cancelled_by && o.cancelled_by === session?.user.id
+  const canEdit = (o: Order) => (['draft', 'pending'].includes(o.status) || reorder(o)) && o.delivery_date > istToday()
   const edit = (o: Order) => nav(`/order?date=${o.delivery_date}&customer=${o.customer_id}`)
   const [rows, setRows] = useState<Order[] | null>(null); const [cust, setCust] = useState('')
   const [open, setOpen] = useState<Order | null>(null); const [items, setItems] = useState<OrderItem[]>([])
@@ -34,7 +35,7 @@ export default function MyOrders() {
         <Td className="font-mono text-xs">{o.order_no}</Td><Td>{prettyDate(o.delivery_date)}</Td>
         <Td><StatusBadge status={o.status} /></Td><Td className="tabular-nums">{money(o.total)}</Td><Td>{o.customers?.name}</Td><Td>{istDateTime(o.submitted_at)}</Td>
         <Td>{o.dispatch_date ? prettyDate(o.dispatch_date) : '—'}</Td>
-        <Td>{canEdit(o) && <Button variant="secondary" size="sm" onClick={(e) => { e.stopPropagation(); edit(o) }}><Pencil size={14} /> Edit</Button>}</Td></tr>)}
+        <Td>{canEdit(o) && <Button variant="secondary" size="sm" onClick={(e) => { e.stopPropagation(); edit(o) }}><Pencil size={14} /> {reorder(o) ? 'Order again' : 'Edit'}</Button>}</Td></tr>)}
     </Table>}</Card>
     <Modal open={!!open} onClose={() => setOpen(null)} title={`Order ${open?.order_no ?? ''}`} wide>
       {open && <>
@@ -45,7 +46,7 @@ export default function MyOrders() {
             <Td className="tabular-nums">{money(i.line_total)}</Td><Td>{i.dispatched_qty != null ? qty(i.dispatched_qty) : '—'}</Td></tr>)}
         </Table>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
-          {canEdit(open) ? <Button onClick={() => edit(open)}><Pencil size={14} /> Edit order</Button>
+          {canEdit(open) ? <Button onClick={() => edit(open)}><Pencil size={14} /> {reorder(open) ? 'Order again' : 'Edit order'}</Button>
             : <span className="text-xs text-stone-500">This order is {open.status.replace('_', ' ')} and can no longer be edited.</span>}
           <span><b>Total {money(open.total)}</b> <span className="text-xs text-stone-500">(incl. GST)</span></span></div>
       </>}

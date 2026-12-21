@@ -34,6 +34,7 @@ export interface Order {
   subtotal: number; tax_total: number; total: number; customer_notes: string | null
   internal_notes: string | null; submitted_at: string | null; locked_at: string | null
   dispatch_date: string | null; dispatch_remarks: string | null; invoice_ref: string | null
+  cancelled_by?: string | null; cancelled_at?: string | null
   created_at: string; updated_at: string
   customers?: Pick<Customer, 'name' | 'customer_code' | 'customer_type' | 'route' | 'delivery_address'>
 }

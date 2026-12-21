@@ -8,7 +8,7 @@ import { errMsg, istDateTime, istToday, money, prettyDate, shiftDate } from '../
 import { Alert, Button, Card, Field, Input, PageHeader, Select, Spinner, StatusBadge, Textarea } from '../components/ui'
 
 export default function PlaceOrder() {
-  const { customers } = useAuth()
+  const { customers, session } = useAuth()
   const [params] = useSearchParams()
   const [customerId, setCustomerId] = useState(params.get('customer') ?? customers[0]?.id ?? '')
   const [date, setDate] = useState(/^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : shiftDate(istToday(), 1))
@@ -42,7 +42,10 @@ export default function PlaceOrder() {
   useEffect(() => { load() }, [customerId, date]) // eslint-disable-line
 
   const beforeCutoff = cutoff ? now < new Date(cutoff).getTime() : false
-  const editable = beforeCutoff && (!order || ['draft', 'pending'].includes(order.status))
+  // A counter may place the order again after cancelling it itself, until the cutoff
+  const reopenable = order?.status === 'cancelled' && !!order.cancelled_by && order.cancelled_by === session?.user.id
+  const editable = beforeCutoff && (!order || ['draft', 'pending'].includes(order.status) || reopenable)
+  const submitLabel = order?.status === 'pending' ? 'Update order' : order?.status === 'cancelled' ? 'Place order again' : 'Submit order'
   const lines = useMemo(() => (catalog ?? []).map((c) => ({ ...c, q: Number(qty[c.product_id] || 0) })).filter((l) => l.q > 0), [catalog, qty])
   const subtotal = lines.reduce((s, l) => s + l.q * Number(l.price), 0)
   const grouped = useMemo(() => {
@@ -91,7 +94,7 @@ export default function PlaceOrder() {
   }
 
   async function cancel() {
-    if (!order || !confirm('Cancel this order?')) return
+    if (!order || !confirm('Cancel this order? You can still place it again before the cutoff.')) return
     const { error } = await supabase.from('orders').update({ status: 'cancelled' }).eq('id', order.id)
     if (error) setErr(errMsg(error)); else load()
   }
@@ -115,6 +118,7 @@ export default function PlaceOrder() {
           </div>
         </Card>
         <div className="space-y-2"><Alert>{err}</Alert><Alert kind="success">{ok}</Alert>
+          {order && editable && order.status === 'cancelled' && <Alert kind="info">You cancelled this order. You can still order for {prettyDate(date)} until the cutoff: check the quantities and tap Place order again.</Alert>}
           {order && !editable && <Alert kind="info">This order is {order.status.replace('_', ' ')} and can no longer be changed. Contact CRAEV for changes.</Alert>}</div>
         <Card title={<span className="flex items-center gap-2">Products {order && <StatusBadge status={order.status} />}</span>}
           actions={<>
@@ -137,7 +141,7 @@ export default function PlaceOrder() {
       </div>
       {editable && lines.length > 0 && <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-stone-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] lg:hidden">
         <div className="min-w-0 flex-1"><div className="text-xs text-stone-500">{lines.length} items · incl. GST</div><div className="text-lg font-semibold tabular-nums">{money(subtotal)}</div></div>
-        <Button disabled={busy} onClick={() => save('pending')}><Send size={15} />{order?.status === 'pending' ? 'Update order' : 'Submit order'}</Button>
+        <Button disabled={busy} onClick={() => save('pending')}><Send size={15} />{submitLabel}</Button>
       </div>}
       <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
         <Card title="Order summary">
@@ -149,9 +153,9 @@ export default function PlaceOrder() {
           </div>
           <div className="mt-3"><Field label="Notes for CRAEV"><Textarea disabled={!editable} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field></div>
           {editable && <div className="mt-4 space-y-2">
-            <Button className="w-full" disabled={busy} onClick={() => save('pending')}><Send size={15} />{order?.status === 'pending' ? 'Update order' : 'Submit order'}</Button>
-            {(!order || order.status === 'draft') && <Button className="w-full" variant="secondary" disabled={busy} onClick={() => save('draft')}><Save size={15} />Save draft</Button>}
-            {order && <Button className="w-full" variant="ghost" disabled={busy} onClick={cancel}>Cancel order</Button>}
+            <Button className="w-full" disabled={busy} onClick={() => save('pending')}><Send size={15} />{submitLabel}</Button>
+            {(!order || order.status === 'draft' || order.status === 'cancelled') && <Button className="w-full" variant="secondary" disabled={busy} onClick={() => save('draft')}><Save size={15} />Save draft</Button>}
+            {order && order.status !== 'cancelled' && <Button className="w-full" variant="ghost" disabled={busy} onClick={cancel}>Cancel order</Button>}
           </div>}
         </Card>
       </div>
